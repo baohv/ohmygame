@@ -17,6 +17,11 @@ const runtimes = {
     extractedName: `node-v${version}-win-x64`,
     sha256: "ea3fad0e67a991d8477d8c01344b56e69c676ccb733f065b22436994b1253f86",
   },
+  "linux-x64": {
+    archiveName: `node-v${version}-linux-x64.tar.xz`,
+    extractedName: `node-v${version}-linux-x64`,
+    sha256: "c0649af18e6a24f6fe5535a3e86b341dd49a8e71117c8b68bde973ef834f16f2",
+  },
 };
 const target = process.argv[2] ?? `${process.platform}-${process.arch}`;
 const runtime = runtimes[target];
@@ -57,7 +62,7 @@ if (actualSha256 !== expectedSha256) {
   throw new Error(`Node.js runtime checksum mismatch: ${actualSha256}`);
 }
 
-await run("tar", [archiveName.endsWith(".zip") ? "-xf" : "-xzf", archive, "-C", runtimeRoot]);
+await run("tar", [extractFlag(archiveName), archive, "-C", runtimeRoot]);
 await rename(extracted, destination);
 await Promise.all([
   rm(path.join(destination, "include"), { recursive: true, force: true }),
@@ -106,6 +111,12 @@ async function prepareDesktopConfig() {
     }, null, 2)}\n`,
     "utf8",
   );
+}
+
+/** Node ships a zip on Windows and tar archives elsewhere; keep the compression flag explicit. */
+function extractFlag(archiveName) {
+  if (archiveName.endsWith(".zip")) return "-xf";
+  return archiveName.endsWith(".tar.xz") ? "-xJf" : "-xzf";
 }
 
 async function exists(file) {

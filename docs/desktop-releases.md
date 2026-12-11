@@ -287,6 +287,21 @@ For a local package build, export `DESKTOP_UPDATE_URL` before running
 `bun run package:mac` or `bun run package:win`. Development builds do not use
 the update feed.
 
+Linux packages are built locally for verification; the release feed publishes
+Windows and macOS installers only. Run:
+
+```bash
+bun run build:linux-icon   # only when build/icon-macos.svg changes
+bun run package:linux
+```
+
+The command writes `release/OhMyGame-<version>-x64.AppImage` and a matching
+`.deb`. They are unsigned. The release feed publishes Windows and macOS
+installers only, so a Linux build finds no update there. Set
+`DESKTOP_UPDATE_URL` to choose another feed. The AppImage needs FUSE 2, or
+`--appimage-extract-and-run` where FUSE is missing. Electron needs
+`--no-sandbox` where the sandbox is unavailable, such as inside a container.
+
 TypeBox is pinned to the same version as Pi so the desktop daemon shares one
 installation. The `beforePack` hook bundles its public runtime entry points
 into `.runtime/typebox`, which replaces the original ESM files in the packaged

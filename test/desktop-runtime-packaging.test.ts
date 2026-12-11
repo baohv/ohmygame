@@ -110,6 +110,31 @@ describe("desktop runtime packaging", () => {
     }
   });
 
+  it("accepts the Linux x64 runtime target", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-linux-runtime-"));
+    try {
+      const runtime = path.join(directory, ".runtime", "node");
+      await mkdir(runtime, { recursive: true });
+      await writeFile(path.join(runtime, ".ohmygame-node-version"), "22.19.0-linux-x64-minimal-1\n");
+      const output = execFileSync("node", [path.resolve("scripts/prepare-desktop-runtime.mjs"), "linux-x64"], {
+        cwd: directory,
+        encoding: "utf8",
+        stdio: "pipe",
+      });
+      expect(output).toContain("Node.js 22.19.0 runtime is ready");
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("declares a Linux package with an icon and both installer formats", async () => {
+    const config = parse(await readFile("electron-builder.yml", "utf8")) as Configuration;
+    expect(config.linux?.target).toEqual(["AppImage", "deb"]);
+    expect(config.linux?.icon).toBe("build/icon.png");
+    expect(config.linux?.maintainer).toBeTruthy();
+    expect((await readFile("build/icon.png")).subarray(1, 4).toString()).toBe("PNG");
+  });
+
   it("includes the multiplayer runtime resource in the application", async () => {
     const relative = "dist/multiplayer-sdk/resources.json";
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-runtime-packaging-"));
@@ -152,6 +177,16 @@ describe("desktop runtime packaging", () => {
     ],
     [
       "mac",
+      [
+        "bin/node",
+        "bin/npm",
+        "lib/node_modules/npm/bin/npm-cli.js",
+        "lib/node_modules/npm/node_modules/semver/package.json",
+        "lib/node_modules/corepack/dist/corepack.js",
+      ],
+    ],
+    [
+      "linux",
       [
         "bin/node",
         "bin/npm",

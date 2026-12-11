@@ -87,6 +87,16 @@ nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
 
+# Local builds only: the release feed publishes Windows and macOS packages.
+linux:
+  icon: build/icon.png
+  category: Development
+  maintainer: WhiteTowerAI <maintainers@ohmygame.ai>
+  target:
+    - AppImage
+    - deb
+  artifactName: OhMyGame-${version}-${arch}.${ext}
+
 publish:
   provider: generic
   url: ${env.DESKTOP_UPDATE_URL}
